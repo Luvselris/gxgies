@@ -213,13 +213,13 @@
     }
 
     .bio-box {
-      margin-top: 10px;
-      padding: 14px 12px;
+      margin-top: 12px;
+      padding: 14px 14px;
       border-radius: 18px;
       background: rgba(243, 234, 224, 0.72);
       border: 1px solid var(--border-soft);
       font-size: 12.5px;
-      line-height: 1.9;
+      line-height: 1.85;
       color: var(--text-sub);
       text-align: center;
     }
@@ -229,7 +229,7 @@
     }
 
     .bio-line + .bio-line {
-      margin-top: 2px;
+      margin-top: 4px;
     }
 
     .contact-stack {
@@ -567,10 +567,8 @@
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/The%20Cab-Angel%20With%20A%20Shotgun%20(Lyrics%20Video).mp3";
 
     const BIO_LINES = [
-      "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ",
-      "หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)",
-      "หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ",
-      "♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ",
+      "♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
       "เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน"
     ];
 
@@ -641,27 +639,9 @@
       return "https://" + u;
     }
 
-    function renderBio(rawBio) {
+    function renderBio() {
       const box = document.getElementById("bioText");
-      const text = (typeof rawBio === "string" && rawBio.trim()) ? rawBio : DEFAULT_BIO;
-      let lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-
-      // หากข้อความใน Firestore ยังถูกบันทึกเป็นบรรทัดเดียว ให้ตัดเป็นบรรทัดสวยๆ อัตโนมัติ
-      if (lines.length <= 1) {
-        let normalized = text.replace(/\s+/g, " ").trim();
-        normalized = normalized
-          .replace(/\s*(หรืออยากสอบถามก่อนได้ค่ะ)/g, "\n$1")
-          .replace(/\s*(หากกลุ่มไหนมีโปรเข้าคู่)/g, "\n$1")
-          .replace(/\s*(♡♡\s*สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น)/g, "\n$1")
-          .replace(/\s*(เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน)/g, "\n$1");
-        lines = normalized.split("\n").map(s => s.trim()).filter(Boolean);
-      }
-
-      if (!lines.some(l => l.includes("เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน"))) {
-        lines.push("เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน");
-      }
-
-      box.innerHTML = lines.map(line => `<span class="bio-line">${escapeHtml(line)}</span>`).join("");
+      box.innerHTML = BIO_LINES.map(line => `<span class="bio-line">${escapeHtml(line)}</span>`).join("");
     }
 
     function syncMusicState() {
@@ -811,7 +791,7 @@
       document.getElementById("shopNameText").textContent = shopTitle;
       document.getElementById("pageTitle").textContent = shopTitle;
 
-      renderBio(raw.bioText);
+      renderBio();
 
       document.getElementById("footerThanksText").textContent =
         (typeof raw.footerThanks === "string" && raw.footerThanks.trim()) ? raw.footerThanks.trim() : DEFAULTS.footerThanks;
