@@ -43,7 +43,6 @@
       position: relative;
     }
 
-    /* ลูกเล่นกลมๆ ฟุ้งๆ อ้างอิงตามโทนสีน้ำตาลอ่อนของเว็บ */
     .ambient-orbs {
       position: fixed;
       inset: 0;
@@ -213,10 +212,9 @@
       margin-top: 2px;
     }
 
-    /* ไบโอไม่เอาขอบเส้นปะ */
     .bio-box {
       margin-top: 10px;
-      padding: 12px 14px;
+      padding: 13px 14px;
       border-radius: 18px;
       background: rgba(243, 234, 224, 0.72);
       border: 1px solid var(--border-soft);
@@ -345,7 +343,6 @@
       transform: translateY(-2px);
     }
 
-    /* โพสต์ขนาดเท่ากันหมด รูปทรงสี่เหลี่ยมจัตุรัส ชัดเจน */
     .post-square-frame {
       width: 100%;
       aspect-ratio: 1 / 1;
@@ -380,10 +377,18 @@
       border-radius: 10px;
     }
 
-    .post-thumb-caption {
-      font-size: 12px;
-      font-weight: 600;
+    .post-item-name {
+      font-size: 12.5px;
+      font-weight: 700;
       color: var(--text-ink);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .post-thumb-caption {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-sub);
       line-height: 1.45;
       word-break: break-word;
     }
@@ -484,7 +489,7 @@
 
     .lightbox-img {
       max-width: 100%;
-      max-height: 70vh;
+      max-height: 68vh;
       width: auto;
       height: auto;
       object-fit: contain;
@@ -524,13 +529,17 @@
 
       <div class="avatar-wrap">
         <div class="avatar-circle">
-          <img id="profileImg" src="https://files.catbox.moe/nz306j.jpeg" alt="Profile">
+          <img id="profileImg" src="https://files.catbox.moe/493emd.jpeg" alt="Profile">
         </div>
       </div>
 
       <div class="shop-name" id="shopNameText">Gxgie ♡</div>
 
-      <div class="bio-box" id="bioText">สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ ♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น</div>
+      <div class="bio-box" id="bioText">สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ
+หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)
+หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ
+♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น
+เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน</div>
     </div>
 
     <div class="contact-stack" id="contactList"></div>
@@ -559,14 +568,25 @@
     ];
 
     const DEFAULT_POST_GROUPS = [
-      { title: "กลุ่ม / โพสต์แนะนำ", items: [] }
+      {
+        title: "กลุ่ม / โพสต์แนะนำ",
+        items: [
+          {
+            image: "https://files.catbox.moe/id2lyi.jpeg",
+            name: "yukax",
+            caption: "กลุ่มอพช.",
+            price: "25 ฿",
+            link: "https://drive.google.com/drive/mobile/folders/1bgG_pGTBcWvXMCLfUrVLQ1QMJDtNTCeU"
+          }
+        ]
+      }
     ];
 
     const DEFAULTS = {
       bannerImg: "https://files.catbox.moe/z5kxr1.gif",
-      profileImg: "https://files.catbox.moe/nz306j.jpeg",
+      profileImg: "https://files.catbox.moe/493emd.jpeg",
       shopName: "Gxgie ♡",
-      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ ♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ\nหรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)\nหากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ\n♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น\nเช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน",
       contacts: DEFAULT_CONTACTS,
       postGroups: DEFAULT_POST_GROUPS,
       footerThanks: "join group",
@@ -591,7 +611,7 @@
     let mainDocPostGroups = [];
     let splitPostGroups = [];
     let hasSplitPostGroups = false;
-    let currentPostGroups = DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [] }));
+    let currentPostGroups = DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [...(g.items || [])] }));
 
     function escapeHtml(str) {
       return String(str || "")
@@ -677,6 +697,7 @@
         if (items.length === 0) return "";
 
         const slides = items.map((it, iIdx) => {
+          const itemName = (it.name || "").trim();
           const cap = (it.caption || "").trim();
           const price = (it.price || "").trim();
           const linkUrl = normalizeUrl(it.link);
@@ -684,10 +705,11 @@
           return `
             <div class="post-thumb-card">
               <div class="post-square-frame" onclick="openLightbox(${gIdx}, ${iIdx})">
-                <img src="${escapeHtml(it.image)}" alt="${escapeHtml(cap || grp.title || "โพสต์")}">
+                <img src="${escapeHtml(it.image)}" alt="${escapeHtml(itemName || cap || grp.title || "โพสต์")}">
               </div>
               <div class="post-meta-wrap">
                 ${price ? `<span class="post-price-badge">${escapeHtml(price)}</span>` : ""}
+                ${itemName ? `<div class="post-item-name">${escapeHtml(itemName)}</div>` : ""}
                 ${cap ? `<div class="post-thumb-caption">${escapeHtml(cap)}</div>` : ""}
                 ${linkUrl ? `<a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="post-link-btn">เปิดลิงก์ ➔</a>` : ""}
               </div>
@@ -722,15 +744,17 @@
       const item = grp && grp.items && grp.items[iIdx];
       if (!item || !item.image) return;
 
+      const itemName = (item.name || "").trim();
       const cap = (item.caption || "").trim();
       const price = (item.price || "").trim();
       const linkUrl = normalizeUrl(item.link);
 
-      document.getElementById("lightboxTitle").textContent = cap || grp.title || "Gxgie ♡";
+      document.getElementById("lightboxTitle").textContent = itemName || cap || grp.title || "Gxgie ♡";
       document.getElementById("lightboxImg").src = item.image;
 
       let detailHtml = "";
       if (price) detailHtml += `<div style="font-weight:700; color:var(--aizen-brown-deep); margin-bottom:4px;">${escapeHtml(price)}</div>`;
+      if (itemName) detailHtml += `<div style="font-weight:700; color:var(--text-ink); margin-bottom:2px;">${escapeHtml(itemName)}</div>`;
       if (cap) detailHtml += `<div>${escapeHtml(cap)}</div>`;
       if (linkUrl) detailHtml += `<div style="margin-top:8px;"><a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="post-link-btn" style="display:inline-flex; width:auto; padding:7px 14px;">ไปยังลิงก์ ➔</a></div>`;
       document.getElementById("lightboxDetail").innerHTML = detailHtml;
