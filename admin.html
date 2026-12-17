@@ -128,7 +128,7 @@
     }
 
     .textarea-box {
-      min-height: 112px;
+      min-height: 124px;
       resize: vertical;
       line-height: 1.65;
     }
@@ -316,7 +316,10 @@
         <label class="field-label">ชื่อร้าน</label>
         <input type="text" id="shopNameInput" class="input-box">
 
-        <label class="field-label">ไบโอ</label>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <label class="field-label" style="margin:0;">ไบโอ</label>
+          <button type="button" class="btn-small" onclick="resetBioFormatted()">จัดบรรทัดให้สวย</button>
+        </div>
         <textarea id="bioTextInput" class="textarea-box"></textarea>
 
         <div class="upload-row">
@@ -373,13 +376,21 @@
     const MAX_SINGLE_BYTES = 135000;
     const MAX_DOC_BYTES = 850000;
 
+    const DEFAULT_BIO = [
+      "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ",
+      "หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)",
+      "หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ",
+      "♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      "เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน"
+    ].join("\n");
+
     const DEFAULT_CONTACTS = [
       { label: "line : @632wdjwj", url: "https://lin.ee/9I9QFTu" }
     ];
 
     const DEFAULT_POST_GROUPS = [
       {
-        title: "กลุ่ม / โพสต์แนะนำ",
+        title: "Group",
         items: [
           {
             image: "https://files.catbox.moe/id2lyi.jpeg",
@@ -396,7 +407,7 @@
       bannerImg: "https://files.catbox.moe/z5kxr1.gif",
       profileImg: "https://files.catbox.moe/493emd.jpeg",
       shopName: "Gxgie ♡",
-      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ\nหรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)\nหากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ\n♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น\nเช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน",
+      bioText: DEFAULT_BIO,
       contacts: DEFAULT_CONTACTS,
       postGroups: DEFAULT_POST_GROUPS,
       footerThanks: "join group",
@@ -441,6 +452,11 @@
         title: grp.title || "",
         items: grp.items || []
       })]).size;
+    }
+
+    function resetBioFormatted() {
+      document.getElementById("bioTextInput").value = DEFAULT_BIO;
+      setNote("จัดบรรทัดไบโอให้แล้ว กด 'บันทึกข้อมูลทั้งหมด ♡' เพื่ออัปเดตหน้าเว็บค่ะ");
     }
 
     window.addEventListener("DOMContentLoaded", () => {
