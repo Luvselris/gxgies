@@ -214,15 +214,22 @@
 
     .bio-box {
       margin-top: 10px;
-      padding: 13px 14px;
+      padding: 14px 12px;
       border-radius: 18px;
       background: rgba(243, 234, 224, 0.72);
       border: 1px solid var(--border-soft);
-      font-size: 13px;
-      line-height: 1.85;
+      font-size: 12.5px;
+      line-height: 1.9;
       color: var(--text-sub);
-      white-space: pre-line;
       text-align: center;
+    }
+
+    .bio-line {
+      display: block;
+    }
+
+    .bio-line + .bio-line {
+      margin-top: 2px;
     }
 
     .contact-stack {
@@ -535,11 +542,7 @@
 
       <div class="shop-name" id="shopNameText">Gxgie ♡</div>
 
-      <div class="bio-box" id="bioText">สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ
-หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)
-หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ
-♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น
-เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน</div>
+      <div class="bio-box" id="bioText"></div>
     </div>
 
     <div class="contact-stack" id="contactList"></div>
@@ -563,13 +566,23 @@
     const POST_GROUPS_COLLECTION = "gxgie_new_post_groups";
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/The%20Cab-Angel%20With%20A%20Shotgun%20(Lyrics%20Video).mp3";
 
+    const BIO_LINES = [
+      "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ",
+      "หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)",
+      "หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ",
+      "♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      "เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน"
+    ];
+
+    const DEFAULT_BIO = BIO_LINES.join("\n");
+
     const DEFAULT_CONTACTS = [
       { label: "line : @632wdjwj", url: "https://lin.ee/9I9QFTu" }
     ];
 
     const DEFAULT_POST_GROUPS = [
       {
-        title: "กลุ่ม / โพสต์แนะนำ",
+        title: "Group",
         items: [
           {
             image: "https://files.catbox.moe/id2lyi.jpeg",
@@ -586,7 +599,7 @@
       bannerImg: "https://files.catbox.moe/z5kxr1.gif",
       profileImg: "https://files.catbox.moe/493emd.jpeg",
       shopName: "Gxgie ♡",
-      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ\nหรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)\nหากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ\n♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น\nเช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน",
+      bioText: DEFAULT_BIO,
       contacts: DEFAULT_CONTACTS,
       postGroups: DEFAULT_POST_GROUPS,
       footerThanks: "join group",
@@ -626,6 +639,29 @@
       if (!u) return "";
       if (/^https?:\/\//i.test(u)) return u;
       return "https://" + u;
+    }
+
+    function renderBio(rawBio) {
+      const box = document.getElementById("bioText");
+      const text = (typeof rawBio === "string" && rawBio.trim()) ? rawBio : DEFAULT_BIO;
+      let lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+
+      // หากข้อความใน Firestore ยังถูกบันทึกเป็นบรรทัดเดียว ให้ตัดเป็นบรรทัดสวยๆ อัตโนมัติ
+      if (lines.length <= 1) {
+        let normalized = text.replace(/\s+/g, " ").trim();
+        normalized = normalized
+          .replace(/\s*(หรืออยากสอบถามก่อนได้ค่ะ)/g, "\n$1")
+          .replace(/\s*(หากกลุ่มไหนมีโปรเข้าคู่)/g, "\n$1")
+          .replace(/\s*(♡♡\s*สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น)/g, "\n$1")
+          .replace(/\s*(เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน)/g, "\n$1");
+        lines = normalized.split("\n").map(s => s.trim()).filter(Boolean);
+      }
+
+      if (!lines.some(l => l.includes("เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน"))) {
+        lines.push("เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน");
+      }
+
+      box.innerHTML = lines.map(line => `<span class="bio-line">${escapeHtml(line)}</span>`).join("");
     }
 
     function syncMusicState() {
@@ -775,9 +811,7 @@
       document.getElementById("shopNameText").textContent = shopTitle;
       document.getElementById("pageTitle").textContent = shopTitle;
 
-      if (typeof raw.bioText === "string" && raw.bioText.trim()) {
-        document.getElementById("bioText").textContent = raw.bioText;
-      }
+      renderBio(raw.bioText);
 
       document.getElementById("footerThanksText").textContent =
         (typeof raw.footerThanks === "string" && raw.footerThanks.trim()) ? raw.footerThanks.trim() : DEFAULTS.footerThanks;
