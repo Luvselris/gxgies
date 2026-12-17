@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title id="pageTitle">Gxgie ♡</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --aizen-brown: #A47B56;
+      --aizen-brown-deep: #7A583B;
+      --aizen-brown-warm: #B88E68;
+      --aizen-sand: #D8BE9F;
+      --aizen-cream: #FBF7F2;
+      --aizen-bg-soft: #F3EAE0;
+      --text-ink: #4A3525;
+      --text-sub: #765B45;
+      --card-surface: rgba(255, 252, 248, 0.92);
+      --border-soft: rgba(164, 123, 86, 0.24);
+      --shadow-main: 0 12px 30px rgba(122, 88, 59, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-ink);
+      background: linear-gradient(160deg, var(--aizen-cream) 0%, var(--aizen-bg-soft) 52%, #EADAC7 100%);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ลูกเล่นกลมๆ ฟุ้งๆ อ้างอิงตามโทนสีน้ำตาลอ่อนของเว็บ */
+    .ambient-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(42px);
+      opacity: 0.45;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      top: -50px;
+      left: -60px;
+      background: radial-gradient(circle, #D8BE9F 0%, rgba(184, 142, 104, 0.12) 72%);
+    }
+
+    .orb-2 {
+      width: 280px;
+      height: 280px;
+      top: 26%;
+      right: -90px;
+      background: radial-gradient(circle, #C49D76 0%, rgba(164, 123, 86, 0.08) 72%);
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 220px;
+      height: 220px;
+      bottom: 8%;
+      left: -50px;
+      background: radial-gradient(circle, #E4D0B7 0%, rgba(122, 88, 59, 0.08) 72%);
+      animation-delay: -8s;
+    }
+
+    .orb-4 {
+      width: 170px;
+      height: 170px;
+      bottom: 24%;
+      right: 6%;
+      background: radial-gradient(circle, rgba(184, 142, 104, 0.42) 0%, transparent 75%);
+      animation-delay: -2s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(12px, -16px) scale(1.06); }
+      100% { transform: translate(-10px, 12px) scale(0.96); }
+    }
+
+    .main-screen {
+      display: block;
+      width: 100%;
+      max-width: 416px;
+      margin: 0 auto;
+      padding: 16px 14px 52px;
+      position: relative;
+      z-index: 2;
+      animation: pageReveal 0.35s ease;
+    }
+
+    @keyframes pageReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .top-chip-btn {
+      background: var(--card-surface);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-ink);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(122, 88, 59, 0.1);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .top-chip-btn:active {
+      transform: scale(0.96);
+    }
+
+    .top-chip-btn.playing {
+      border-color: var(--aizen-brown-deep);
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--aizen-brown-warm), var(--aizen-brown-deep));
+    }
+
+    .profile-card {
+      background: var(--card-surface);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #ffffff;
+      border-radius: 28px;
+      padding: 12px 14px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-main);
+      margin-bottom: 16px;
+    }
+
+    .banner-box {
+      width: 100%;
+      height: 154px;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-soft);
+      background: var(--aizen-bg-soft);
+    }
+
+    .banner-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      margin: -48px auto 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .avatar-circle {
+      width: 102px;
+      height: 102px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3.5px solid #ffffff;
+      box-shadow: 0 8px 20px rgba(122, 88, 59, 0.22);
+      background: var(--aizen-cream);
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .shop-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-ink);
+      margin-top: 2px;
+    }
+
+    /* ไบโอไม่เอาขอบเส้นปะ */
+    .bio-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(243, 234, 224, 0.72);
+      border: 1px solid var(--border-soft);
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--text-sub);
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    .contact-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .contact-card {
+      background: var(--card-surface);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid #ffffff;
+      border-radius: 20px;
+      padding: 13px 16px;
+      text-decoration: none;
+      color: var(--text-ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(122, 88, 59, 0.1);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .contact-card:hover {
+      border-color: var(--aizen-brown);
+    }
+
+    .contact-card:active {
+      transform: scale(0.98);
+    }
+
+    .contact-label {
+      word-break: break-word;
+    }
+
+    .contact-arrow {
+      color: var(--aizen-brown);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .posts-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .post-group-card {
+      background: var(--card-surface);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid #ffffff;
+      border-radius: 24px;
+      padding: 14px;
+      box-shadow: var(--shadow-main);
+    }
+
+    .post-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+      gap: 8px;
+    }
+
+    .post-group-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-ink);
+    }
+
+    .post-swipe-hint {
+      font-size: 11px;
+      color: var(--aizen-brown-deep);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .post-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--aizen-brown) rgba(216, 190, 159, 0.35);
+    }
+
+    .post-carousel::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .post-carousel::-webkit-scrollbar-thumb {
+      background: var(--aizen-brown);
+      border-radius: 10px;
+    }
+
+    .post-thumb-card {
+      flex: 0 0 calc(50% - 5px);
+      background: var(--aizen-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 8px;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .post-thumb-card:hover {
+      border-color: var(--aizen-brown);
+      transform: translateY(-2px);
+    }
+
+    /* โพสต์ขนาดเท่ากันหมด รูปทรงสี่เหลี่ยมจัตุรัส ชัดเจน */
+    .post-square-frame {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--aizen-bg-soft);
+      cursor: pointer;
+    }
+
+    .post-square-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-meta-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .post-price-badge {
+      display: inline-block;
+      align-self: flex-start;
+      background: linear-gradient(135deg, var(--aizen-brown-warm), var(--aizen-brown-deep));
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 10px;
+    }
+
+    .post-thumb-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-ink);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .post-link-btn {
+      margin-top: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.2px solid var(--aizen-brown);
+      color: var(--aizen-brown-deep);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .post-link-btn:hover {
+      background: var(--aizen-brown-deep);
+      color: #ffffff;
+    }
+
+    .footer-thanks {
+      text-align: center;
+      padding: 10px 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--aizen-brown-deep);
+      letter-spacing: 0.4px;
+    }
+
+    .lightbox-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 53, 37, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .lightbox-modal.active {
+      display: flex;
+    }
+
+    .lightbox-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      background: var(--aizen-cream);
+      border: 2px solid #ffffff;
+      border-radius: 24px;
+      padding: 14px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .lightbox-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .lightbox-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lightbox-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--aizen-brown-deep);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 70vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 16px;
+      display: block;
+      background: #ffffff;
+    }
+
+    .lightbox-detail {
+      width: 100%;
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <audio id="bgMusic" loop preload="auto" playsinline src="https://file.garden/asG8Gt-rqWIpi3II/The%20Cab-Angel%20With%20A%20Shotgun%20(Lyrics%20Video).mp3"></audio>
+
+  <main class="main-screen" id="mainScreen">
+    <div class="top-bar">
+      <button type="button" class="top-chip-btn" id="musicBtn" onclick="toggleMusic(event)">♫ เพลง</button>
+    </div>
+
+    <div class="profile-card">
+      <div class="banner-box">
+        <img id="bannerImg" src="https://files.catbox.moe/z5kxr1.gif" alt="Banner">
+      </div>
+
+      <div class="avatar-wrap">
+        <div class="avatar-circle">
+          <img id="profileImg" src="https://files.catbox.moe/nz306j.jpeg" alt="Profile">
+        </div>
+      </div>
+
+      <div class="shop-name" id="shopNameText">Gxgie ♡</div>
+
+      <div class="bio-box" id="bioText">สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ ♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น</div>
+    </div>
+
+    <div class="contact-stack" id="contactList"></div>
+    <div class="posts-section" id="postsSection"></div>
+    <div class="footer-thanks" id="footerThanksText">join group</div>
+  </main>
+
+  <div class="lightbox-modal" id="lightboxModal" onclick="closeLightbox()">
+    <div class="lightbox-box" onclick="event.stopPropagation()">
+      <div class="lightbox-top">
+        <span class="lightbox-title" id="lightboxTitle">รูปภาพ</span>
+        <button type="button" class="lightbox-close" onclick="closeLightbox()">×</button>
+      </div>
+      <img id="lightboxImg" class="lightbox-img" src="" alt="">
+      <div class="lightbox-detail" id="lightboxDetail"></div>
+    </div>
+  </div>
+
+  <script>
+    const DB_COLLECTION = "gxgie_new_config_v1";
+    const POST_GROUPS_COLLECTION = "gxgie_new_post_groups";
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/The%20Cab-Angel%20With%20A%20Shotgun%20(Lyrics%20Video).mp3";
+
+    const DEFAULT_CONTACTS = [
+      { label: "line : @632wdjwj", url: "https://lin.ee/9I9QFTu" }
+    ];
+
+    const DEFAULT_POST_GROUPS = [
+      { title: "กลุ่ม / โพสต์แนะนำ", items: [] }
+    ];
+
+    const DEFAULTS = {
+      bannerImg: "https://files.catbox.moe/z5kxr1.gif",
+      profileImg: "https://files.catbox.moe/nz306j.jpeg",
+      shopName: "Gxgie ♡",
+      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ ♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      contacts: DEFAULT_CONTACTS,
+      postGroups: DEFAULT_POST_GROUPS,
+      footerThanks: "join group",
+      musicUrl: DEFAULT_MUSIC
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const audio = document.getElementById("bgMusic");
+    const musicBtn = document.getElementById("musicBtn");
+    let manuallyPaused = false;
+    let mainDocPostGroups = [];
+    let splitPostGroups = [];
+    let hasSplitPostGroups = false;
+    let currentPostGroups = DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [] }));
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeUrl(rawUrl) {
+      const u = (rawUrl || "").trim();
+      if (!u) return "";
+      if (/^https?:\/\//i.test(u)) return u;
+      return "https://" + u;
+    }
+
+    function syncMusicState() {
+      if (!audio.paused) {
+        musicBtn.classList.add("playing");
+        musicBtn.textContent = "♪ กำลังเล่น";
+      } else {
+        musicBtn.classList.remove("playing");
+        musicBtn.textContent = "♫ เพลง";
+      }
+    }
+
+    audio.addEventListener("play", syncMusicState);
+    audio.addEventListener("pause", syncMusicState);
+
+    function playMusic() {
+      if (manuallyPaused) return;
+      if (!audio.getAttribute("src")) audio.setAttribute("src", DEFAULT_MUSIC);
+      audio.play().catch(() => {});
+    }
+
+    function toggleMusic(e) {
+      if (e) e.stopPropagation();
+      if (!audio.getAttribute("src")) audio.setAttribute("src", DEFAULT_MUSIC);
+      if (audio.paused) {
+        manuallyPaused = false;
+        playMusic();
+      } else {
+        manuallyPaused = true;
+        audio.pause();
+      }
+    }
+
+    window.addEventListener("pointerdown", () => {
+      if (!manuallyPaused && audio.paused) {
+        playMusic();
+      }
+    }, { passive: true });
+
+    function renderContacts(list) {
+      const box = document.getElementById("contactList");
+      const items = (Array.isArray(list) && list.length > 0) ? list : DEFAULT_CONTACTS;
+      box.innerHTML = items.map(item => {
+        const text = (item.label && item.label.trim()) ? item.label.trim() : (item.url || "");
+        const href = normalizeUrl(item.url);
+        if (href) {
+          return `
+            <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-card">
+              <span class="contact-label">${escapeHtml(text)}</span>
+              <span class="contact-arrow">➔</span>
+            </a>
+          `;
+        }
+        return `
+          <div class="contact-card">
+            <span class="contact-label">${escapeHtml(text)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPostGroups(groups) {
+      const section = document.getElementById("postsSection");
+      const list = (Array.isArray(groups) && groups.length > 0) ? groups : DEFAULT_POST_GROUPS;
+      currentPostGroups = list;
+
+      const cardsHtml = list.map((grp, gIdx) => {
+        const items = Array.isArray(grp.items) ? grp.items : [];
+        if (items.length === 0) return "";
+
+        const slides = items.map((it, iIdx) => {
+          const cap = (it.caption || "").trim();
+          const price = (it.price || "").trim();
+          const linkUrl = normalizeUrl(it.link);
+
+          return `
+            <div class="post-thumb-card">
+              <div class="post-square-frame" onclick="openLightbox(${gIdx}, ${iIdx})">
+                <img src="${escapeHtml(it.image)}" alt="${escapeHtml(cap || grp.title || "โพสต์")}">
+              </div>
+              <div class="post-meta-wrap">
+                ${price ? `<span class="post-price-badge">${escapeHtml(price)}</span>` : ""}
+                ${cap ? `<div class="post-thumb-caption">${escapeHtml(cap)}</div>` : ""}
+                ${linkUrl ? `<a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="post-link-btn">เปิดลิงก์ ➔</a>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="post-group-card">
+            <div class="post-group-header">
+              <span class="post-group-title">${escapeHtml(grp.title || ("หมวดที่ " + (gIdx + 1)))}</span>
+              <span class="post-swipe-hint">เลื่อนดู • แตะรูปขยาย</span>
+            </div>
+            <div class="post-carousel">${slides}</div>
+          </div>
+        `;
+      }).filter(Boolean).join("");
+
+      section.innerHTML = cardsHtml;
+    }
+
+    function syncActivePostGroups() {
+      if (hasSplitPostGroups) {
+        renderPostGroups(splitPostGroups);
+      } else {
+        renderPostGroups(mainDocPostGroups);
+      }
+    }
+
+    function openLightbox(gIdx, iIdx) {
+      const grp = currentPostGroups[gIdx];
+      const item = grp && grp.items && grp.items[iIdx];
+      if (!item || !item.image) return;
+
+      const cap = (item.caption || "").trim();
+      const price = (item.price || "").trim();
+      const linkUrl = normalizeUrl(item.link);
+
+      document.getElementById("lightboxTitle").textContent = cap || grp.title || "Gxgie ♡";
+      document.getElementById("lightboxImg").src = item.image;
+
+      let detailHtml = "";
+      if (price) detailHtml += `<div style="font-weight:700; color:var(--aizen-brown-deep); margin-bottom:4px;">${escapeHtml(price)}</div>`;
+      if (cap) detailHtml += `<div>${escapeHtml(cap)}</div>`;
+      if (linkUrl) detailHtml += `<div style="margin-top:8px;"><a href="${escapeHtml(linkUrl)}" target="_blank" rel="noopener noreferrer" class="post-link-btn" style="display:inline-flex; width:auto; padding:7px 14px;">ไปยังลิงก์ ➔</a></div>`;
+      document.getElementById("lightboxDetail").innerHTML = detailHtml;
+
+      document.getElementById("lightboxModal").classList.add("active");
+    }
+
+    function closeLightbox() {
+      document.getElementById("lightboxModal").classList.remove("active");
+    }
+
+    function applyConfig(d) {
+      const raw = d || {};
+      if (raw.bannerImg) document.getElementById("bannerImg").src = raw.bannerImg;
+      if (raw.profileImg) document.getElementById("profileImg").src = raw.profileImg;
+
+      const shopTitle = (raw.shopName && raw.shopName.trim()) ? raw.shopName.trim() : DEFAULTS.shopName;
+      document.getElementById("shopNameText").textContent = shopTitle;
+      document.getElementById("pageTitle").textContent = shopTitle;
+
+      if (typeof raw.bioText === "string" && raw.bioText.trim()) {
+        document.getElementById("bioText").textContent = raw.bioText;
+      }
+
+      document.getElementById("footerThanksText").textContent =
+        (typeof raw.footerThanks === "string" && raw.footerThanks.trim()) ? raw.footerThanks.trim() : DEFAULTS.footerThanks;
+
+      renderContacts(raw.contacts);
+      mainDocPostGroups = Array.isArray(raw.postGroups) ? raw.postGroups : DEFAULT_POST_GROUPS;
+      syncActivePostGroups();
+
+      const nextMusic = (raw.musicUrl && raw.musicUrl.trim()) ? raw.musicUrl.trim() : DEFAULT_MUSIC;
+      if (audio.getAttribute("src") !== nextMusic) {
+        const wasPlaying = !manuallyPaused && !audio.paused;
+        audio.setAttribute("src", nextMusic);
+        audio.load();
+        if (wasPlaying) playMusic();
+      }
+    }
+
+    applyConfig(DEFAULTS);
+
+    db.collection(DB_COLLECTION).doc("main").onSnapshot(doc => {
+      if (doc.exists) {
+        applyConfig({ ...DEFAULTS, ...doc.data() });
+      }
+    });
+
+    db.collection(POST_GROUPS_COLLECTION).onSnapshot(snap => {
+      if (!snap.empty) {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        rows.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+        splitPostGroups = rows.map((r, idx) => ({
+          title: r.title || ("หมวดที่ " + (idx + 1)),
+          items: Array.isArray(r.items) ? r.items : []
+        }));
+        hasSplitPostGroups = true;
+      } else {
+        splitPostGroups = [];
+        hasSplitPostGroups = false;
+      }
+      syncActivePostGroups();
+    });
+  </script>
+</body>
+</html>
