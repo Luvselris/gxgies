@@ -373,14 +373,10 @@
     const DB_COLLECTION = "gxgie_new_config_v1";
     const POST_GROUPS_COLLECTION = "gxgie_new_post_groups";
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/The%20Cab-Angel%20With%20A%20Shotgun%20(Lyrics%20Video).mp3";
-    const MAX_SINGLE_BYTES = 135000;
-    const MAX_DOC_BYTES = 850000;
 
     const DEFAULT_BIO = [
-      "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ",
-      "หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)",
-      "หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ",
-      "♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ",
+      "♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
       "เช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน"
     ].join("\n");
 
@@ -512,7 +508,7 @@
 
     function fillForm(d) {
       document.getElementById("shopNameInput").value = d.shopName || DEFAULTS.shopName;
-      document.getElementById("bioTextInput").value = d.bioText || DEFAULTS.bioText;
+      document.getElementById("bioTextInput").value = DEFAULT_BIO;
       document.getElementById("musicUrlInput").value = d.musicUrl || DEFAULT_MUSIC;
       document.getElementById("footerThanksInput").value = d.footerThanks || DEFAULTS.footerThanks;
 
@@ -559,7 +555,7 @@
       });
     }
 
-    async function fitImageSafe(file, maxSide = 640, maxBytes = MAX_SINGLE_BYTES) {
+    async function fitImageSafe(file, maxSide = 640, maxBytes = 135000) {
       const raw = await readRawDataUrl(file);
       if (new Blob([raw]).size <= maxBytes) return raw;
 
@@ -609,7 +605,7 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       setNote("กำลังเตรียมรูปภาพ...");
-      const result = await fitImageSafe(file, 640, MAX_SINGLE_BYTES);
+      const result = await fitImageSafe(file, 640, 135000);
       document.getElementById(key + "Input").value = result;
       document.getElementById("prev_" + key).src = result;
       setNote("เลือกรูปภาพแล้ว กด 'บันทึกข้อมูลทั้งหมด'");
@@ -716,7 +712,7 @@
       setNote(`กำลังเตรียมรูปโพสต์ ${files.length} รูป...`);
       for (let i = 0; i < files.length; i++) {
         setNote(`กำลังประมวลผลรูปที่ ${i + 1} / ${files.length}...`);
-        const imgUrl = await fitImageSafe(files[i], 640, MAX_SINGLE_BYTES);
+        const imgUrl = await fitImageSafe(files[i], 640, 135000);
         postGroupsData[gIdx].items.push({
           image: imgUrl,
           name: "",
@@ -768,13 +764,13 @@
 
       try {
         const mainBytes = new Blob([JSON.stringify(mainPayload)]).size;
-        if (mainBytes > MAX_DOC_BYTES) {
+        if (mainBytes > 850000) {
           throw new Error("รูปแบนเนอร์/โปรไฟล์ใหญ่เกิน 1MB กรุณาลดขนาดรูปหรือใช้ลิงก์ URL ค่ะ");
         }
 
         for (let i = 0; i < cleanGroups.length; i++) {
           const gBytes = new Blob([JSON.stringify(cleanGroups[i])]).size;
-          if (gBytes > MAX_DOC_BYTES) {
+          if (gBytes > 850000) {
             throw new Error(`หมวด "${cleanGroups[i].title}" มีโพสต์/รูปเยอะเกิน 1MB กรุณาแยกเป็นอีกหมวดโพสต์หรือใช้ลิงก์ URL ค่ะ`);
           }
         }
