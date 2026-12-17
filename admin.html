@@ -128,7 +128,7 @@
     }
 
     .textarea-box {
-      min-height: 86px;
+      min-height: 112px;
       resize: vertical;
       line-height: 1.65;
     }
@@ -330,7 +330,7 @@
           <label class="field-label" style="margin:0;">รูปโปรไฟล์ (เลือกจากเครื่องหรือวางลิงก์)</label>
           <input type="file" accept="image/*" onchange="onPickImage(event, 'profileImg')">
           <input type="text" id="profileImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('profileImg', this.value)">
-          <img id="prev_profileImg" class="preview-thumb" src="https://files.catbox.moe/nz306j.jpeg" alt="">
+          <img id="prev_profileImg" class="preview-thumb" src="https://files.catbox.moe/493emd.jpeg" alt="">
         </div>
       </div>
 
@@ -378,14 +378,25 @@
     ];
 
     const DEFAULT_POST_GROUPS = [
-      { title: "กลุ่ม / โพสต์แนะนำ", items: [] }
+      {
+        title: "กลุ่ม / โพสต์แนะนำ",
+        items: [
+          {
+            image: "https://files.catbox.moe/id2lyi.jpeg",
+            name: "yukax",
+            caption: "กลุ่มอพช.",
+            price: "25 ฿",
+            link: "https://drive.google.com/drive/mobile/folders/1bgG_pGTBcWvXMCLfUrVLQ1QMJDtNTCeU"
+          }
+        ]
+      }
     ];
 
     const DEFAULTS = {
       bannerImg: "https://files.catbox.moe/z5kxr1.gif",
-      profileImg: "https://files.catbox.moe/nz306j.jpeg",
+      profileImg: "https://files.catbox.moe/493emd.jpeg",
       shopName: "Gxgie ♡",
-      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ ♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ\nหรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@)\nหากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ\n♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น\nเช็คกลุ่มก่อนโอนมีแล้วไม่โอนคืน",
       contacts: DEFAULT_CONTACTS,
       postGroups: DEFAULT_POST_GROUPS,
       footerThanks: "join group",
@@ -505,13 +516,14 @@
             items: Array.isArray(g.items)
               ? g.items.map(it => ({
                   image: it.image || "",
+                  name: it.name || "",
                   caption: it.caption || "",
                   price: it.price || "",
                   link: it.link || ""
                 }))
               : []
           }))
-        : DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [] }));
+        : DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [...(g.items || [])] }));
 
       renderContactsEditor();
       renderPostGroupsEditor();
@@ -632,8 +644,9 @@
             <div class="post-edit-square">
               <img src="${escapeHtml(it.image)}" alt="">
             </div>
-            <input type="text" class="tile-mini-input" placeholder="ราคา เช่น ฿59" value="${escapeHtml(it.price || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].price = this.value">
-            <input type="text" class="tile-mini-input" placeholder="คำอธิบายโพสต์" value="${escapeHtml(it.caption || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].caption = this.value">
+            <input type="text" class="tile-mini-input" placeholder="ราคา เช่น 25 ฿" value="${escapeHtml(it.price || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].price = this.value">
+            <input type="text" class="tile-mini-input" placeholder="ชื่อโพสต์ เช่น yukax" value="${escapeHtml(it.name || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].name = this.value">
+            <input type="text" class="tile-mini-input" placeholder="รายละเอียดโพสต์" value="${escapeHtml(it.caption || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].caption = this.value">
             <input type="url" class="tile-mini-input" placeholder="ลิงก์ (ไม่ใส่ก็ได้)" value="${escapeHtml(it.link || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].link = this.value">
           </div>
         `).join("");
@@ -673,6 +686,7 @@
       const url = prompt("วางลิงก์รูปภาพโพสต์ (หรือเว้นว่างไว้เพื่อเปลี่ยนรูปทีหลัง):");
       postGroupsData[gIdx].items.push({
         image: (url && url.trim()) ? url.trim() : DEFAULTS.profileImg,
+        name: "",
         price: "",
         caption: "",
         link: ""
@@ -689,6 +703,7 @@
         const imgUrl = await fitImageSafe(files[i], 640, MAX_SINGLE_BYTES);
         postGroupsData[gIdx].items.push({
           image: imgUrl,
+          name: "",
           price: "",
           caption: "",
           link: ""
@@ -717,6 +732,7 @@
           .filter(it => it && it.image)
           .map(it => ({
             image: it.image,
+            name: (it.name || "").trim(),
             price: (it.price || "").trim(),
             caption: (it.caption || "").trim(),
             link: (it.link || "").trim()
