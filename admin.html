@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin ♡ Gxgie</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --aizen-brown: #A47B56;
+      --aizen-brown-deep: #7A583B;
+      --aizen-brown-warm: #B88E68;
+      --aizen-sand: #D8BE9F;
+      --aizen-cream: #FBF7F2;
+      --aizen-bg-soft: #F3EAE0;
+      --text-ink: #4A3525;
+      --text-sub: #765B45;
+      --card-surface: rgba(255, 252, 248, 0.95);
+      --border-soft: rgba(164, 123, 86, 0.25);
+      --shadow-main: 0 12px 28px rgba(122, 88, 59, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text-ink);
+      background: linear-gradient(160deg, var(--aizen-cream) 0%, var(--aizen-bg-soft) 55%, #EADAC7 100%);
+      padding: 20px 14px 80px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .ambient-orbs {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(45px);
+      opacity: 0.4;
+    }
+
+    .orb-a {
+      width: 240px;
+      height: 240px;
+      top: -50px;
+      right: -50px;
+      background: #D8BE9F;
+    }
+
+    .orb-b {
+      width: 240px;
+      height: 240px;
+      bottom: 40px;
+      left: -60px;
+      background: #C49D76;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .card {
+      background: var(--card-surface);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid #ffffff;
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow-main);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-ink);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+    }
+
+    .input-box, .textarea-box {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 15px;
+      border: 1.5px solid var(--border-soft);
+      background: #ffffff;
+      color: var(--text-ink);
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .input-box:focus, .textarea-box:focus {
+      border-color: var(--aizen-brown);
+    }
+
+    .textarea-box {
+      min-height: 86px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 18px;
+      background: var(--aizen-cream);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .preview-thumb {
+      width: 72px;
+      height: 72px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1.5px solid #ffffff;
+      background: #ffffff;
+    }
+
+    .btn-brown {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 22px;
+      border: none;
+      background: linear-gradient(135deg, var(--aizen-brown-warm), var(--aizen-brown-deep));
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 7px 18px rgba(122, 88, 59, 0.28);
+    }
+
+    .btn-brown:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-small {
+      background: var(--aizen-cream);
+      border: 1.5px solid var(--aizen-brown);
+      color: var(--text-ink);
+      padding: 5px 11px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: #F2E6DA;
+      border: 1px solid var(--aizen-brown);
+      color: var(--aizen-brown-deep);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-card {
+      background: var(--aizen-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .group-meta-line {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .post-items-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .post-edit-tile {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .post-edit-square {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--aizen-bg-soft);
+    }
+
+    .post-edit-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tile-del-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid #ffffff;
+      background: var(--aizen-brown-deep);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .tile-mini-input {
+      width: 100%;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      color: var(--text-ink);
+      background: var(--aizen-cream);
+      outline: none;
+    }
+
+    .tile-mini-input:focus {
+      border-color: var(--aizen-brown);
+      background: #ffffff;
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-sub);
+      margin-top: 10px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="ambient-orbs" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+  </div>
+
+  <div class="container">
+    <div class="card" id="loginCard">
+      <h2 style="text-align:center; color:var(--text-ink); margin-bottom:16px;">Admin Login ♡ Gxgie</h2>
+      <form onsubmit="handleLogin(event)">
+        <label class="field-label">อีเมล</label>
+        <input type="email" id="loginEmail" class="input-box" placeholder="minasukikub@gmail.com" required>
+
+        <label class="field-label">รหัสผ่าน</label>
+        <input type="password" id="loginPass" class="input-box" placeholder="••••••••" required>
+
+        <button type="submit" class="btn-brown">เข้าสู่ระบบ ♡</button>
+        <p id="loginErr" style="color:var(--aizen-brown-deep); font-size:12px; text-align:center; margin-top:10px; display:none;">อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ</p>
+      </form>
+    </div>
+
+    <div id="adminDashboard" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <div style="font-size:18px; font-weight:700; color:var(--text-ink);">Dashboard ♡ Gxgie</div>
+        <button type="button" class="btn-small" onclick="handleLogout()">ออกระบบ</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>1. โปรไฟล์ &amp; ไบโอ</span></div>
+        <label class="field-label">ชื่อร้าน</label>
+        <input type="text" id="shopNameInput" class="input-box">
+
+        <label class="field-label">ไบโอ</label>
+        <textarea id="bioTextInput" class="textarea-box"></textarea>
+
+        <div class="upload-row">
+          <label class="field-label" style="margin:0;">แบนเนอร์ (เลือกจากเครื่องหรือวางลิงก์)</label>
+          <input type="file" accept="image/*" onchange="onPickImage(event, 'bannerImg')">
+          <input type="text" id="bannerImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('bannerImg', this.value)">
+          <img id="prev_bannerImg" class="preview-thumb" src="https://files.catbox.moe/z5kxr1.gif" alt="">
+        </div>
+
+        <div class="upload-row">
+          <label class="field-label" style="margin:0;">รูปโปรไฟล์ (เลือกจากเครื่องหรือวางลิงก์)</label>
+          <input type="file" accept="image/*" onchange="onPickImage(event, 'profileImg')">
+          <input type="text" id="profileImgInput" class="input-box" style="margin:0;" oninput="onUrlInput('profileImg', this.value)">
+          <img id="prev_profileImg" class="preview-thumb" src="https://files.catbox.moe/nz306j.jpeg" alt="">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. คอนแทคลิงก์ (เพิ่มได้ไม่จำกัด)</span>
+          <button type="button" class="btn-small" onclick="addContactRow()">+ เพิ่มลิงก์</button>
+        </div>
+        <div id="contactsEditor"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>3. โพสต์ภาพเลื่อนดู (เพิ่มหมวด &amp; โพสต์เองได้)</span>
+          <button type="button" class="btn-small" onclick="addPostGroup()">+ เพิ่มหมวดโพสต์</button>
+        </div>
+        <div id="postGroupsEditor"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>4. เพลง &amp; ข้อความล่างสุด</span></div>
+        <label class="field-label">ลิงก์เพลง (.mp3)</label>
+        <input type="url" id="musicUrlInput" class="input-box">
+
+        <label class="field-label">ข้อความข้างล่างสุด</label>
+        <input type="text" id="footerThanksInput" class="input-box" style="margin-bottom:0;">
+      </div>
+
+      <button type="button" class="btn-brown" id="saveBtn" onclick="saveAll()">บันทึกข้อมูลทั้งหมด ♡</button>
+      <div class="status-note" id="statusNote"></div>
+    </div>
+  </div>
+
+  <script>
+    const AUTH_EMAIL = "minasukikub@gmail.com";
+    const AUTH_PASS = "jgbigxgie0469";
+    const DB_COLLECTION = "gxgie_new_config_v1";
+    const POST_GROUPS_COLLECTION = "gxgie_new_post_groups";
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/The%20Cab-Angel%20With%20A%20Shotgun%20(Lyrics%20Video).mp3";
+    const MAX_SINGLE_BYTES = 135000;
+    const MAX_DOC_BYTES = 850000;
+
+    const DEFAULT_CONTACTS = [
+      { label: "line : @632wdjwj", url: "https://lin.ee/9I9QFTu" }
+    ];
+
+    const DEFAULT_POST_GROUPS = [
+      { title: "กลุ่ม / โพสต์แนะนำ", items: [] }
+    ];
+
+    const DEFAULTS = {
+      bannerImg: "https://files.catbox.moe/z5kxr1.gif",
+      profileImg: "https://files.catbox.moe/nz306j.jpeg",
+      shopName: "Gxgie ♡",
+      bioText: "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค้าบ หรืออยากสอบถามก่อนได้ค่ะ line : @632wdjwj (มี@) หากกลุ่มไหนมีโปรเข้าคู่ ลค.พกคู่มาเองน้า เค้าไม่ได้รับหาคู่ให้ค้าบ ♡♡ สำคัญเซฟกับเค้าเข้ากับเค้าเท่านั้น",
+      contacts: DEFAULT_CONTACTS,
+      postGroups: DEFAULT_POST_GROUPS,
+      footerThanks: "join group",
+      musicUrl: DEFAULT_MUSIC
+    };
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const IMAGE_KEYS = ["bannerImg", "profileImg"];
+    let contactsData = [];
+    let postGroupsData = [];
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setNote(msg) {
+      const el = document.getElementById("statusNote");
+      if (el) el.textContent = msg || "";
+    }
+
+    function formatKb(bytes) {
+      return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    function getGroupByteSize(grp) {
+      return new Blob([JSON.stringify({
+        title: grp.title || "",
+        items: grp.items || []
+      })]).size;
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("gxgie_new_auth") === "true") {
+        openDashboard();
+      }
+    });
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const em = document.getElementById("loginEmail").value.trim();
+      const pw = document.getElementById("loginPass").value.trim();
+      if (em.toLowerCase() === AUTH_EMAIL.toLowerCase() && pw === AUTH_PASS) {
+        sessionStorage.setItem("gxgie_new_auth", "true");
+        openDashboard();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem("gxgie_new_auth");
+      location.reload();
+    }
+
+    async function openDashboard() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      setNote("กำลังโหลดข้อมูล...");
+
+      let data = { ...DEFAULTS };
+      try {
+        const snap = await db.collection(DB_COLLECTION).doc("main").get();
+        if (snap.exists) data = { ...data, ...snap.data() };
+
+        const groupsSnap = await db.collection(POST_GROUPS_COLLECTION).get();
+        if (!groupsSnap.empty) {
+          const rows = [];
+          groupsSnap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+          rows.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+          data.postGroups = rows.map((r, idx) => ({
+            title: r.title || ("หมวดที่ " + (idx + 1)),
+            items: Array.isArray(r.items) ? r.items : []
+          }));
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      fillForm(data);
+      setNote("พร้อมแก้ไขข้อมูล (เพิ่มหมวดและโพสต์ได้ไม่สะดุด)");
+    }
+
+    function fillForm(d) {
+      document.getElementById("shopNameInput").value = d.shopName || DEFAULTS.shopName;
+      document.getElementById("bioTextInput").value = d.bioText || DEFAULTS.bioText;
+      document.getElementById("musicUrlInput").value = d.musicUrl || DEFAULT_MUSIC;
+      document.getElementById("footerThanksInput").value = d.footerThanks || DEFAULTS.footerThanks;
+
+      IMAGE_KEYS.forEach(k => {
+        const val = d[k] || DEFAULTS[k];
+        document.getElementById(k + "Input").value = val;
+        document.getElementById("prev_" + k).src = val;
+      });
+
+      contactsData = (Array.isArray(d.contacts) && d.contacts.length > 0)
+        ? d.contacts.map(c => ({ label: c.label || "", url: c.url || "" }))
+        : DEFAULT_CONTACTS.map(c => ({ ...c }));
+
+      postGroupsData = (Array.isArray(d.postGroups) && d.postGroups.length > 0)
+        ? d.postGroups.map((g, idx) => ({
+            title: g.title || ("หมวดที่ " + (idx + 1)),
+            items: Array.isArray(g.items)
+              ? g.items.map(it => ({
+                  image: it.image || "",
+                  caption: it.caption || "",
+                  price: it.price || "",
+                  link: it.link || ""
+                }))
+              : []
+          }))
+        : DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [] }));
+
+      renderContactsEditor();
+      renderPostGroupsEditor();
+    }
+
+    function onUrlInput(key, val) {
+      const clean = (val || "").trim() || DEFAULTS[key];
+      document.getElementById("prev_" + key).src = clean;
+    }
+
+    function readRawDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = ev => resolve(ev.target.result);
+        fr.onerror = () => reject(new Error("อ่านไฟล์ไม่สำเร็จ"));
+        fr.readAsDataURL(file);
+      });
+    }
+
+    async function fitImageSafe(file, maxSide = 640, maxBytes = MAX_SINGLE_BYTES) {
+      const raw = await readRawDataUrl(file);
+      if (new Blob([raw]).size <= maxBytes) return raw;
+
+      const keepAlpha = file.type === "image/png" || file.type === "image/webp" || file.type === "image/gif";
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.naturalWidth || maxSide;
+          let h = img.naturalHeight || maxSide;
+          if (Math.max(w, h) > maxSide) {
+            if (w >= h) {
+              h = Math.max(1, Math.round((h * maxSide) / w));
+              w = maxSide;
+            } else {
+              w = Math.max(1, Math.round((w * maxSide) / h));
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          let out = raw;
+          let q = 0.78;
+
+          for (let i = 0; i < 12; i++) {
+            canvas.width = w;
+            canvas.height = h;
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            out = keepAlpha ? canvas.toDataURL("image/png") : canvas.toDataURL("image/jpeg", q);
+            if (new Blob([out]).size <= maxBytes) break;
+            if (!keepAlpha && q > 0.35) {
+              q -= 0.1;
+            } else {
+              w = Math.max(200, Math.round(w * 0.76));
+              h = Math.max(200, Math.round(h * 0.76));
+              q = 0.68;
+            }
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(raw);
+        img.src = raw;
+      });
+    }
+
+    async function onPickImage(e, key) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      setNote("กำลังเตรียมรูปภาพ...");
+      const result = await fitImageSafe(file, 640, MAX_SINGLE_BYTES);
+      document.getElementById(key + "Input").value = result;
+      document.getElementById("prev_" + key).src = result;
+      setNote("เลือกรูปภาพแล้ว กด 'บันทึกข้อมูลทั้งหมด'");
+      e.target.value = "";
+    }
+
+    function renderContactsEditor() {
+      const box = document.getElementById("contactsEditor");
+      if (!contactsData.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-sub);">ยังไม่มีลิงก์คอนแทค กด "+ เพิ่มลิงก์" ด้านบนได้เลยค่ะ</div>`;
+        return;
+      }
+      box.innerHTML = contactsData.map((c, idx) => `
+        <div class="sub-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12.5px; font-weight:700;">ลิงก์ที่ ${idx + 1}</span>
+            <button type="button" class="btn-del" onclick="removeContactRow(${idx})">ลบ</button>
+          </div>
+          <input type="text" class="input-box" placeholder="ข้อความที่แสดง เช่น line : @632wdjwj" value="${escapeHtml(c.label)}" oninput="contactsData[${idx}].label = this.value">
+          <input type="url" class="input-box" style="margin-bottom:0;" placeholder="https://lin.ee/9I9QFTu" value="${escapeHtml(c.url)}" oninput="contactsData[${idx}].url = this.value">
+        </div>
+      `).join("");
+    }
+
+    function addContactRow() {
+      contactsData.push({ label: "", url: "" });
+      renderContactsEditor();
+    }
+
+    function removeContactRow(idx) {
+      contactsData.splice(idx, 1);
+      renderContactsEditor();
+    }
+
+    function renderPostGroupsEditor() {
+      const box = document.getElementById("postGroupsEditor");
+      if (!postGroupsData.length) {
+        box.innerHTML = `<div style="font-size:12px; color:var(--text-sub); margin-bottom:8px;">ยังไม่มีหมวดโพสต์ กด "+ เพิ่มหมวดโพสต์" ด้านบนได้เลยค่ะ</div>`;
+        return;
+      }
+
+      box.innerHTML = postGroupsData.map((grp, gIdx) => {
+        const count = (grp.items || []).length;
+        const sizeText = formatKb(getGroupByteSize(grp));
+        const tiles = (grp.items || []).map((it, iIdx) => `
+          <div class="post-edit-tile">
+            <button type="button" class="tile-del-btn" onclick="removePostItem(${gIdx}, ${iIdx})">×</button>
+            <div class="post-edit-square">
+              <img src="${escapeHtml(it.image)}" alt="">
+            </div>
+            <input type="text" class="tile-mini-input" placeholder="ราคา เช่น ฿59" value="${escapeHtml(it.price || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].price = this.value">
+            <input type="text" class="tile-mini-input" placeholder="คำอธิบายโพสต์" value="${escapeHtml(it.caption || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].caption = this.value">
+            <input type="url" class="tile-mini-input" placeholder="ลิงก์ (ไม่ใส่ก็ได้)" value="${escapeHtml(it.link || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].link = this.value">
+          </div>
+        `).join("");
+
+        return `
+          <div class="sub-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <input type="text" class="input-box" style="margin-bottom:0; flex:1;" placeholder="ชื่อหมวดโพสต์" value="${escapeHtml(grp.title)}" oninput="postGroupsData[${gIdx}].title = this.value">
+              <button type="button" class="btn-del" onclick="removePostGroup(${gIdx})">ลบหมวด</button>
+            </div>
+            <div class="group-meta-line">จำนวน ${count} โพสต์ • พื้นที่หมวดนี้ ${sizeText} / 830 KB</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <label class="btn-small" style="display:inline-block; cursor:pointer;">
+                + เพิ่มรูปโพสต์ (เลือกได้หลายรูป)
+                <input type="file" accept="image/*" multiple style="display:none;" onchange="onPickPostImages(this, ${gIdx})">
+              </label>
+              <button type="button" class="btn-small" onclick="addBlankPostItem(${gIdx})">+ เพิ่มโพสต์แบบใส่ลิงก์รูป</button>
+            </div>
+            <div class="post-items-grid">${tiles}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addPostGroup() {
+      const nextNum = postGroupsData.length + 1;
+      postGroupsData.push({ title: "หมวดที่ " + nextNum, items: [] });
+      renderPostGroupsEditor();
+    }
+
+    function removePostGroup(gIdx) {
+      postGroupsData.splice(gIdx, 1);
+      renderPostGroupsEditor();
+    }
+
+    function addBlankPostItem(gIdx) {
+      const url = prompt("วางลิงก์รูปภาพโพสต์ (หรือเว้นว่างไว้เพื่อเปลี่ยนรูปทีหลัง):");
+      postGroupsData[gIdx].items.push({
+        image: (url && url.trim()) ? url.trim() : DEFAULTS.profileImg,
+        price: "",
+        caption: "",
+        link: ""
+      });
+      renderPostGroupsEditor();
+    }
+
+    async function onPickPostImages(input, gIdx) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+      setNote(`กำลังเตรียมรูปโพสต์ ${files.length} รูป...`);
+      for (let i = 0; i < files.length; i++) {
+        setNote(`กำลังประมวลผลรูปที่ ${i + 1} / ${files.length}...`);
+        const imgUrl = await fitImageSafe(files[i], 640, MAX_SINGLE_BYTES);
+        postGroupsData[gIdx].items.push({
+          image: imgUrl,
+          price: "",
+          caption: "",
+          link: ""
+        });
+      }
+      renderPostGroupsEditor();
+      setNote("เพิ่มรูปโพสต์แล้ว กด 'บันทึกข้อมูลทั้งหมด'");
+      input.value = "";
+    }
+
+    function removePostItem(gIdx, iIdx) {
+      postGroupsData[gIdx].items.splice(iIdx, 1);
+      renderPostGroupsEditor();
+    }
+
+    async function saveAll() {
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก... ⏳";
+      setNote("กำลังบันทึกข้อมูล...");
+
+      const cleanGroups = postGroupsData.map((g, idx) => ({
+        title: (g.title && g.title.trim()) || ("หมวดที่ " + (idx + 1)),
+        order: idx,
+        items: (g.items || [])
+          .filter(it => it && it.image)
+          .map(it => ({
+            image: it.image,
+            price: (it.price || "").trim(),
+            caption: (it.caption || "").trim(),
+            link: (it.link || "").trim()
+          }))
+      }));
+
+      const mainPayload = {
+        bannerImg: document.getElementById("bannerImgInput").value.trim() || DEFAULTS.bannerImg,
+        profileImg: document.getElementById("profileImgInput").value.trim() || DEFAULTS.profileImg,
+        shopName: document.getElementById("shopNameInput").value.trim() || DEFAULTS.shopName,
+        bioText: document.getElementById("bioTextInput").value,
+        contacts: contactsData.filter(c => (c.label && c.label.trim()) || (c.url && c.url.trim())),
+        postGroups: [],
+        footerThanks: document.getElementById("footerThanksInput").value.trim() || DEFAULTS.footerThanks,
+        musicUrl: document.getElementById("musicUrlInput").value.trim() || DEFAULT_MUSIC
+      };
+
+      try {
+        const mainBytes = new Blob([JSON.stringify(mainPayload)]).size;
+        if (mainBytes > MAX_DOC_BYTES) {
+          throw new Error("รูปแบนเนอร์/โปรไฟล์ใหญ่เกิน 1MB กรุณาลดขนาดรูปหรือใช้ลิงก์ URL ค่ะ");
+        }
+
+        for (let i = 0; i < cleanGroups.length; i++) {
+          const gBytes = new Blob([JSON.stringify(cleanGroups[i])]).size;
+          if (gBytes > MAX_DOC_BYTES) {
+            throw new Error(`หมวด "${cleanGroups[i].title}" มีโพสต์/รูปเยอะเกิน 1MB กรุณาแยกเป็นอีกหมวดโพสต์หรือใช้ลิงก์ URL ค่ะ`);
+          }
+        }
+
+        await db.collection(DB_COLLECTION).doc("main").set(mainPayload, { merge: true });
+
+        const existingSnap = await db.collection(POST_GROUPS_COLLECTION).get();
+        const batch = db.batch();
+        existingSnap.forEach(d => batch.delete(d.ref));
+
+        cleanGroups.forEach((grp, idx) => {
+          const ref = db.collection(POST_GROUPS_COLLECTION).doc("group_" + idx);
+          batch.set(ref, grp);
+        });
+
+        await batch.commit();
+        setNote("บันทึกข้อมูลสำเร็จแล้วค่ะ หน้าเว็บอัปเดตทันที");
+        alert("บันทึกข้อมูลสำเร็จแล้วค่ะ! ♡");
+      } catch (err) {
+        console.error(err);
+        const msg = (err && err.message) ? err.message : "กรุณาลองใหม่อีกครั้งค่ะ";
+        setNote("บันทึกไม่สำเร็จ: " + msg);
+        alert("บันทึกไม่สำเร็จ: " + msg);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกข้อมูลทั้งหมด ♡";
+      }
+    }
+  </script>
+</body>
+</html>
