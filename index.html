@@ -295,7 +295,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       padding: 0 2px;
       gap: 8px;
     }
@@ -313,32 +313,18 @@
       flex-shrink: 0;
     }
 
-    .post-carousel {
-      display: flex;
+    /* เรียง 2 ช่องต่อแถว (1, 2 ต่อลงมาเป็น 3, 4) ไม่เลื่อนแนวนอน */
+    .post-grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding-bottom: 6px;
-      scrollbar-width: thin;
-      scrollbar-color: var(--aizen-brown) rgba(216, 190, 159, 0.35);
-    }
-
-    .post-carousel::-webkit-scrollbar {
-      height: 5px;
-    }
-
-    .post-carousel::-webkit-scrollbar-thumb {
-      background: var(--aizen-brown);
-      border-radius: 10px;
     }
 
     .post-thumb-card {
-      flex: 0 0 calc(50% - 5px);
       background: var(--aizen-cream);
       border: 1.5px solid var(--border-soft);
       border-radius: 18px;
       padding: 8px;
-      scroll-snap-align: start;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -536,7 +522,7 @@
 
       <div class="avatar-wrap">
         <div class="avatar-circle">
-          <img id="profileImg" src="https://files.catbox.moe/493emd.jpeg" alt="Profile">
+          <img id="profileImg" src="https://files.catbox.moe/0jcf6l.jpeg" alt="Profile">
         </div>
       </div>
 
@@ -595,7 +581,7 @@
 
     const DEFAULTS = {
       bannerImg: "https://files.catbox.moe/z5kxr1.gif",
-      profileImg: "https://files.catbox.moe/493emd.jpeg",
+      profileImg: "https://files.catbox.moe/0jcf6l.jpeg",
       shopName: "Gxgie ♡",
       bioText: DEFAULT_BIO,
       contacts: DEFAULT_CONTACTS,
@@ -712,7 +698,7 @@
         const items = Array.isArray(grp.items) ? grp.items : [];
         if (items.length === 0) return "";
 
-        const slides = items.map((it, iIdx) => {
+        const tiles = items.map((it, iIdx) => {
           const itemName = (it.name || "").trim();
           const cap = (it.caption || "").trim();
           const price = (it.price || "").trim();
@@ -737,9 +723,9 @@
           <div class="post-group-card">
             <div class="post-group-header">
               <span class="post-group-title">${escapeHtml(grp.title || ("หมวดที่ " + (gIdx + 1)))}</span>
-              <span class="post-swipe-hint">เลื่อนดู • แตะรูปขยาย</span>
+              <span class="post-swipe-hint">แตะรูปเพื่อขยาย</span>
             </div>
-            <div class="post-carousel">${slides}</div>
+            <div class="post-grid-2col">${tiles}</div>
           </div>
         `;
       }).filter(Boolean).join("");
