@@ -240,6 +240,30 @@
       display: block;
     }
 
+    .cover-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .cover-btn {
+      flex: 1 1 auto;
+      text-align: center;
+      background: var(--aizen-cream);
+      border: 1px solid var(--aizen-brown);
+      color: var(--aizen-brown-deep);
+      padding: 4px 6px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cover-btn:hover {
+      background: var(--aizen-brown-deep);
+      color: #ffffff;
+    }
+
     .tile-del-btn {
       position: absolute;
       top: 6px;
@@ -347,7 +371,7 @@
 
       <div class="card">
         <div class="card-title">
-          <span>3. โพสต์ตาราง 2 คอลัมน์ (เพิ่มหมวด &amp; โพสต์เองได้)</span>
+          <span>3. โพสต์ตาราง 2 คอลัมน์ (เปลี่ยนปก / เพิ่มหมวดได้)</span>
           <button type="button" class="btn-small" onclick="addPostGroup()">+ เพิ่มหมวดโพสต์</button>
         </div>
         <div id="postGroupsEditor"></div>
@@ -373,6 +397,7 @@
     const DB_COLLECTION = "gxgie_new_config_v1";
     const POST_GROUPS_COLLECTION = "gxgie_new_post_groups";
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/The%20Cab-Angel%20With%20A%20Shotgun%20(Lyrics%20Video).mp3";
+    const DEFAULT_POST_COVER = "https://files.catbox.moe/id2lyi.jpeg";
 
     const DEFAULT_BIO = [
       "สนใจกลุ่มไหนสามารถ แคปมาแจ้งเค้าได้เลยค่ะ",
@@ -390,7 +415,8 @@
         title: "Group",
         items: [
           {
-            image: "https://files.catbox.moe/id2lyi.jpeg",
+            image: DEFAULT_POST_COVER,
+            originalImage: DEFAULT_POST_COVER,
             name: "yukax",
             caption: "กลุ่มอพช.",
             price: "25 ฿",
@@ -447,7 +473,7 @@
     function getGroupByteSize(grp) {
       return new Blob([JSON.stringify({
         title: grp.title || "",
-        items: grp.items || []
+        items: (grp.items || []).map(({ originalImage, ...rest }) => rest)
       })]).size;
     }
 
@@ -504,7 +530,7 @@
       }
 
       fillForm(data);
-      setNote("พร้อมแก้ไขข้อมูล (เพิ่มหมวดและโพสต์ได้ไม่สะดุด)");
+      setNote("พร้อมแก้ไขข้อมูล (เปลี่ยนปกโพสต์ได้ทั้งอัปโหลดและวางลิงก์)");
     }
 
     function fillForm(d) {
@@ -527,16 +553,23 @@
         ? d.postGroups.map((g, idx) => ({
             title: g.title || ("หมวดที่ " + (idx + 1)),
             items: Array.isArray(g.items)
-              ? g.items.map(it => ({
-                  image: it.image || "",
-                  name: it.name || "",
-                  caption: it.caption || "",
-                  price: it.price || "",
-                  link: it.link || ""
-                }))
+              ? g.items.map(it => {
+                  const img = it.image || DEFAULT_POST_COVER;
+                  return {
+                    image: img,
+                    originalImage: it.originalImage || img,
+                    name: it.name || "",
+                    caption: it.caption || "",
+                    price: it.price || "",
+                    link: it.link || ""
+                  };
+                })
               : []
           }))
-        : DEFAULT_POST_GROUPS.map(g => ({ ...g, items: [...(g.items || [])] }));
+        : DEFAULT_POST_GROUPS.map(g => ({
+            ...g,
+            items: (g.items || []).map(it => ({ ...it }))
+          }));
 
       renderContactsEditor();
       renderPostGroupsEditor();
@@ -651,18 +684,30 @@
       box.innerHTML = postGroupsData.map((grp, gIdx) => {
         const count = (grp.items || []).length;
         const sizeText = formatKb(getGroupByteSize(grp));
-        const tiles = (grp.items || []).map((it, iIdx) => `
-          <div class="post-edit-tile">
-            <button type="button" class="tile-del-btn" onclick="removePostItem(${gIdx}, ${iIdx})">×</button>
-            <div class="post-edit-square">
-              <img src="${escapeHtml(it.image)}" alt="">
+        const tiles = (grp.items || []).map((it, iIdx) => {
+          const isDataUrl = String(it.image || "").startsWith("data:");
+          const urlFieldVal = isDataUrl ? "" : (it.image || "");
+          return `
+            <div class="post-edit-tile">
+              <button type="button" class="tile-del-btn" onclick="removePostItem(${gIdx}, ${iIdx})">×</button>
+              <div class="post-edit-square">
+                <img id="cover_prev_${gIdx}_${iIdx}" src="${escapeHtml(it.image)}" alt="">
+              </div>
+              <div class="cover-actions">
+                <label class="cover-btn">
+                  เปลี่ยนปก
+                  <input type="file" accept="image/*" style="display:none;" onchange="onReplacePostCover(this, ${gIdx}, ${iIdx})">
+                </label>
+                <button type="button" class="cover-btn" onclick="resetPostCover(${gIdx}, ${iIdx})">ปกเดิม</button>
+              </div>
+              <input type="url" class="tile-mini-input" placeholder="${isDataUrl ? "กำลังใช้รูปที่อัปโหลด (วางลิงก์เพื่อเปลี่ยน)" : "ลิงก์รูปปกโพสต์"}" value="${escapeHtml(urlFieldVal)}" oninput="onReplacePostCoverUrl(${gIdx}, ${iIdx}, this.value)">
+              <input type="text" class="tile-mini-input" placeholder="ราคา เช่น 25 ฿" value="${escapeHtml(it.price || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].price = this.value">
+              <input type="text" class="tile-mini-input" placeholder="ชื่อโพสต์ เช่น yukax" value="${escapeHtml(it.name || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].name = this.value">
+              <input type="text" class="tile-mini-input" placeholder="รายละเอียดโพสต์" value="${escapeHtml(it.caption || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].caption = this.value">
+              <input type="url" class="tile-mini-input" placeholder="ลิงก์ (ไม่ใส่ก็ได้)" value="${escapeHtml(it.link || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].link = this.value">
             </div>
-            <input type="text" class="tile-mini-input" placeholder="ราคา เช่น 25 ฿" value="${escapeHtml(it.price || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].price = this.value">
-            <input type="text" class="tile-mini-input" placeholder="ชื่อโพสต์ เช่น yukax" value="${escapeHtml(it.name || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].name = this.value">
-            <input type="text" class="tile-mini-input" placeholder="รายละเอียดโพสต์" value="${escapeHtml(it.caption || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].caption = this.value">
-            <input type="url" class="tile-mini-input" placeholder="ลิงก์ (ไม่ใส่ก็ได้)" value="${escapeHtml(it.link || "")}" oninput="postGroupsData[${gIdx}].items[${iIdx}].link = this.value">
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
         return `
           <div class="sub-card">
@@ -684,6 +729,37 @@
       }).join("");
     }
 
+    async function onReplacePostCover(input, gIdx, iIdx) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      setNote("กำลังเปลี่ยนปกโพสต์...");
+      const imgUrl = await fitImageSafe(file, 640, 135000);
+      const item = postGroupsData[gIdx].items[iIdx];
+      if (!item.originalImage) item.originalImage = item.image || DEFAULT_POST_COVER;
+      item.image = imgUrl;
+      renderPostGroupsEditor();
+      setNote("เปลี่ยนปกโพสต์แล้ว กด 'บันทึกข้อมูลทั้งหมด ♡'");
+      input.value = "";
+    }
+
+    function onReplacePostCoverUrl(gIdx, iIdx, rawVal) {
+      const clean = (rawVal || "").trim();
+      const item = postGroupsData[gIdx].items[iIdx];
+      if (!item.originalImage) item.originalImage = item.image || DEFAULT_POST_COVER;
+      if (clean) {
+        item.image = clean;
+        const prev = document.getElementById(`cover_prev_${gIdx}_${iIdx}`);
+        if (prev) prev.src = clean;
+      }
+    }
+
+    function resetPostCover(gIdx, iIdx) {
+      const item = postGroupsData[gIdx].items[iIdx];
+      item.image = item.originalImage || DEFAULT_POST_COVER;
+      renderPostGroupsEditor();
+      setNote("รีเซ็ตปกโพสต์กลับเป็นปกเดิมแล้ว กด 'บันทึกข้อมูลทั้งหมด ♡'");
+    }
+
     function addPostGroup() {
       const nextNum = postGroupsData.length + 1;
       postGroupsData.push({ title: "หมวดที่ " + nextNum, items: [] });
@@ -697,8 +773,10 @@
 
     function addBlankPostItem(gIdx) {
       const url = prompt("วางลิงก์รูปภาพโพสต์ (หรือเว้นว่างไว้เพื่อเปลี่ยนรูปทีหลัง):");
+      const img = (url && url.trim()) ? url.trim() : DEFAULT_POST_COVER;
       postGroupsData[gIdx].items.push({
-        image: (url && url.trim()) ? url.trim() : DEFAULTS.profileImg,
+        image: img,
+        originalImage: img,
         name: "",
         price: "",
         caption: "",
@@ -716,6 +794,7 @@
         const imgUrl = await fitImageSafe(files[i], 640, 135000);
         postGroupsData[gIdx].items.push({
           image: imgUrl,
+          originalImage: imgUrl,
           name: "",
           price: "",
           caption: "",
